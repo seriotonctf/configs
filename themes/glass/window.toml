@@ -1,0 +1,3 @@
+# glass: solid terminal (see picom.blur.conf to make it see-through)
+[window]
+opacity = 1.0

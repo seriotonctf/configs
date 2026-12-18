@@ -1,0 +1,10 @@
+/* glass (fjord colours): launcher and theme menu colours */
+* {
+    background:     #0b0f16FF;
+    background-alt: #111722FF;
+    foreground:     #d3dbe8FF;
+    selected:       #78b2f8FF;
+    active:         #8fc7a4FF;
+    urgent:         #e07a86FF;
+    muted:          #8493abFF;
+}

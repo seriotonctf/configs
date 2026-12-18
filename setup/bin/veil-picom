@@ -1,0 +1,28 @@
+#!/bin/sh
+# veil-picom: (re)start picom with the active theme's config.
+# Uses <theme>/picom.conf when the theme has one (glass: blur), otherwise the
+# default ~/.config/veil/picom.conf (solid). Run by i3 at startup and by veil.
+#
+# At login i3 starts feh and picom together. If feh replaces the root pixmap
+# while picom is initialising, picom can exit, so wait for feh to finish and
+# retry if picom doesn't stay up.
+
+home="${VEIL_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/rice}"
+conf="$home/current/picom.conf"
+[ -e "$conf" ] || conf="${XDG_CONFIG_HOME:-$HOME/.config}/veil/picom.conf"
+
+pkill -x picom
+while pgrep -x picom >/dev/null; do sleep 0.05; done
+
+# let a running feh (wallpaper) finish first, up to 2s
+i=0
+while pgrep -x feh >/dev/null && [ $i -lt 40 ]; do sleep 0.05; i=$((i + 1)); done
+
+for try in 1 2 3; do
+  picom -b --config "$conf"
+  sleep 1
+  pgrep -x picom >/dev/null && exit 0
+  sleep 0.5
+done
+echo "veil-picom: picom failed to start with $conf" >&2
+exit 1

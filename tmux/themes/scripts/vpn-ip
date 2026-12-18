@@ -1,0 +1,24 @@
+#!/bin/sh
+# vpn-ip: print the IPv4 address of the first connected VPN interface.
+#   Linux: tun/tap (incl. kernel DCO "ovpn") and WireGuard devices (tun0, wg0, ...)
+#   macOS: utun devices that carry an IPv4 address
+# Prints nothing when no VPN is up. With --bar it prints "off" instead.
+
+IGNORE='^(tailscale|docker|veth|br-|virbr)'
+
+addr=''
+if command -v ip >/dev/null 2>&1; then
+  for ifc in $({ ip -o link show type wireguard; ip -o link show type tun; ip -o link show type ovpn; } 2>/dev/null |
+               awk -F': ' '{sub(/@.*/,"",$2); print $2}' | sort -u | grep -Ev "$IGNORE"); do
+    addr=$(ip -4 -o addr show dev "$ifc" 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')
+    [ -n "$addr" ] && break
+  done
+else
+  addr=$(ifconfig 2>/dev/null | awk '/^[a-z]/ {vpn = ($1 ~ /^utun/)} vpn && $1 == "inet" {print $2; exit}')
+fi
+
+if [ -z "$addr" ] && [ "$1" = "--bar" ]; then
+  echo off
+else
+  printf '%s\n' "$addr"
+fi

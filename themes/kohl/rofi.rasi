@@ -1,0 +1,10 @@
+/* kohl: launcher and theme menu colours */
+* {
+    background:     #0E0F12FF;
+    background-alt: #16181DFF;
+    foreground:     #D5D8DEFF;
+    selected:       #E2B07AFF;
+    active:         #9BBF8FFF;
+    urgent:         #D9797BFF;
+    muted:          #8a90a0FF;
+}

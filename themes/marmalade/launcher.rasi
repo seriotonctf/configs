@@ -1,0 +1,35 @@
+@import "rofi.rasi"
+configuration {
+  modi: "drun,run,window,filebrowser";
+  show-icons: true;
+  drun-display-format: "{name}";
+}
+* {
+  font: "Iosevka Nerd Font Medium 13";
+  background-color: transparent;
+  text-color: @foreground;
+}
+window {
+  width: 520px;
+  background-color: @background;
+  border: 2px;
+  border-color: @selected;
+  border-radius: 12px;
+  padding: 18px;
+}
+mainbox { children: [ inputbar, listview ]; spacing: 14px; }
+inputbar {
+  children: [ textbox-cat, entry ];
+  background-color: @background-alt;
+  padding: 12px 15px;
+  border-radius: 8px;
+  spacing: 14px;
+}
+textbox-cat { str: "󰄛  "; text-color: @selected; expand: false; }
+entry { placeholder: "Find an app…"; placeholder-color: @muted; }
+listview { lines: 7; columns: 1; fixed-height: true; spacing: 4px; scrollbar: false; }
+element { padding: 9px 14px; spacing: 14px; border-radius: 7px; }
+element-icon { size: 23px; }
+element-text { vertical-align: 0.5; text-color: inherit; }
+element selected { background-color: @selected; text-color: @background; }
+element urgent { text-color: @urgent; }

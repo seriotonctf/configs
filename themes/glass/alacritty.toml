@@ -1,0 +1,70 @@
+# glass (fjord colours): deep navy, cool greys, one blue accent.
+# Loaded by ~/.config/alacritty/alacritty.toml through ~/.config/rice/current
+
+[colors.primary]
+background = '#0b0f16'
+foreground = '#d3dbe8'
+dim_foreground = '#8493ab'
+bright_foreground = '#eef3fa'
+
+[colors.cursor]
+cursor = '#78b2f8'
+text = '#0b0f16'
+
+[colors.vi_mode_cursor]
+cursor = '#74cfd6'
+text = '#0b0f16'
+
+[colors.selection]
+background = '#243044'
+text = 'CellForeground'
+
+[colors.search.matches]
+background = '#1c2e47'
+foreground = '#78b2f8'
+
+[colors.search.focused_match]
+background = '#78b2f8'
+foreground = '#0b0f16'
+
+[colors.footer_bar]
+background = '#111722'
+foreground = '#d3dbe8'
+
+[colors.hints.start]
+background = '#78b2f8'
+foreground = '#0b0f16'
+
+[colors.hints.end]
+background = '#111722'
+foreground = '#78b2f8'
+
+[colors.normal]
+black   = '#111722'
+red     = '#e07a86'
+green   = '#8fc7a4'
+yellow  = '#e3c38a'
+blue    = '#78b2f8'
+magenta = '#b3a1e6'
+cyan    = '#74cfd6'
+white   = '#d3dbe8'
+
+[colors.bright]
+black   = '#53627a'
+red     = '#ea9aa4'
+green   = '#abd8bb'
+yellow  = '#ecd3a6'
+blue    = '#9cc7fa'
+magenta = '#c8b9ee'
+cyan    = '#98dde2'
+white   = '#eef3fa'
+
+[colors.dim]
+black   = '#0b0f16'
+red     = '#9a5760'
+green   = '#648a73'
+yellow  = '#9c8761'
+blue    = '#547cab'
+magenta = '#7c709f'
+cyan    = '#518f94'
+white   = '#8493ab'

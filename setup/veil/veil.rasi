@@ -1,0 +1,61 @@
+/* veil: theme picker. Colours follow the active theme. */
+@import "~/.config/rice/current/rofi.rasi"
+
+* {
+    font:             "Iosevka Nerd Font 12";
+    background-color: transparent;
+    text-color:       @foreground;
+}
+
+window {
+    location:         center;
+    background-color: @background;
+    border:           1px;
+    border-color:     @background-alt;
+    border-radius:    18px;
+    padding:          22px;
+}
+
+mainbox  { spacing: 18px; children: [ inputbar, listview ]; }
+
+inputbar { spacing: 0; children: [ prompt, textbox-hint ]; }
+prompt   { text-color: @selected; font: "Iosevka Nerd Font Bold 12"; }
+textbox-hint {
+    expand:           true;
+    horizontal-align: 1;
+    content:          "←  →  choose    ⏎  apply    esc  close";
+    text-color:       @muted;
+}
+
+/* the hidden entry still filters as you type */
+entry    { enabled: false; }
+
+listview {
+    flow:          horizontal;
+    fixed-height:  true;
+    fixed-columns: true;
+    spacing:       14px;
+    scrollbar:     false;
+    cycle:         true;
+}
+
+element {
+    orientation:    vertical;
+    padding:        10px 10px 12px 10px;
+    spacing:        10px;
+    border:         2px;
+    border-color:   transparent;
+    border-radius:  16px;
+}
+element selected.normal {
+    background-color: @background-alt;
+    border-color:     @selected;
+}
+element-icon {
+    size:            230px;
+    horizontal-align: 0.5;
+}
+element-text {
+    horizontal-align: 0.5;
+    text-color:       inherit;
+}

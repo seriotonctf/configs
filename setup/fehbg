@@ -1,0 +1,3 @@
+#!/bin/sh
+w=$(ls "$HOME"/.config/rice/current/wallpaper.* 2>/dev/null | grep -v '\.url$' | head -n 1)
+feh --no-fehbg --bg-fill "${w:-$HOME/.wallpaper/cat.png}"

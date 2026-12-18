@@ -1,0 +1,72 @@
+# Tidepool · slate, sea glass and amber
+[colors.primary]
+background = "#171F26"
+foreground = "#EDF1F4"
+dim_foreground = "#A4B2B5"
+bright_foreground = "#FAFCFF"
+
+[colors.cursor]
+cursor = "#F2C482"
+text = "#171F26"
+
+[colors.vi_mode_cursor]
+cursor = "#86D7C8"
+text = "#171F26"
+
+[colors.selection]
+background = "#36546B"
+text = "#F2F3EB"
+
+[colors.search.matches]
+background = "#8CCBC3"
+foreground = "#171F26"
+
+[colors.search.focused_match]
+background = "#F6C279"
+foreground = "#171F26"
+
+[colors.hints.start]
+background = "#F6C279"
+foreground = "#171F26"
+
+[colors.hints.end]
+background = "#30414B"
+foreground = "#FADEAF"
+
+[colors.footer_bar]
+background = "#24333D"
+foreground = "#EDF1F4"
+
+[colors.line_indicator]
+background = "#30414B"
+foreground = "#B5D6E4"
+
+[colors.normal]
+black   = "#222C35"
+red     = "#EB8981"
+green   = "#9DCB98"
+yellow  = "#E6BE7C"
+blue    = "#86B7EC"
+magenta = "#C1A2DF"
+cyan    = "#79C9C0"
+white   = "#C3CAC6"
+
+[colors.bright]
+black   = "#86969E"
+red     = "#FFA39A"
+green   = "#B6DFA8"
+yellow  = "#F5D497"
+blue    = "#A2CDFA"
+magenta = "#D9BBF2"
+cyan    = "#96E1D4"
+white   = "#FAFCFF"
+
+[colors.dim]
+black   = "#1C252D"
+red     = "#CB817B"
+green   = "#88AC86"
+yellow  = "#BFA576"
+blue    = "#7C9FC4"
+magenta = "#A991C1"
+cyan    = "#73AFA9"
+white   = "#A4B2B5"

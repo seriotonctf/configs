@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# veil: theme switcher for i3 with wallpaper preview cards.
+#
+#   veil              open the picker
+#   veil <theme>      apply a theme
+#   veil next         cycle to the next theme
+#   veil list         list themes
+#   veil current      print the active theme
+#   veil thumbs       rebuild the preview cards
+#   veil wall         pick a wallpaper for the active theme
+#   veil wall <file>  set that image as the active theme's wallpaper
+#   veil wall random  pick one at random
+#
+# A theme is a folder in $VEIL_HOME/themes (default ~/.config/rice/themes).
+# The active one is the symlink $VEIL_HOME/current, which i3, polybar,
+# alacritty, rofi and the zsh prompt include. See README.md for the format.
+#
+# Wallpapers for `veil wall` come from ~/.wallpaper/<theme>/ when that folder
+# exists, otherwise ~/.wallpaper/.
+
+set -u
+
+VEIL_HOME="${VEIL_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/rice}"
+THEMES="$VEIL_HOME/themes"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/veil"
+RASI="${XDG_CONFIG_HOME:-$HOME/.config}/veil/veil.rasi"
+WALLS="${VEIL_WALLPAPERS:-$HOME/.wallpaper}"
+FALLBACK_WALL="$WALLS/cat.png"
+
+CARD_W=360 CARD_H=360 CARD_R=26   # preview card size and corner radius (square: rofi icons are square)
+
+die() { echo "veil: $*" >&2; exit 1; }
+
+list() {
+  local d
+  for d in "$THEMES"/*/; do
+    [[ -f $d/colors.sh ]] && basename "$d"
+  done
+}
+
+current() { [[ -L $VEIL_HOME/current ]] && basename "$(readlink "$VEIL_HOME/current")"; }
+
+wallpaper_of() {
+  local w
+  w=$(ls "$THEMES/$1"/wallpaper.* 2>/dev/null | grep -v '\.url$' | head -n 1)
+  [[ -n $w ]] && echo "$w" && return
+  [[ -f $FALLBACK_WALL ]] && echo "$FALLBACK_WALL"
+}
+
+# Palette value from a theme's colors.sh, without sourcing it into our shell.
+color_of() { ( . "$THEMES/$1/colors.sh"; eval "echo \${$2:-}" ); }
+
+# Preview card: wallpaper centre-cropped to a square, rounded corners, palette dots in a
+# small pill at the bottom left. Rebuilt only when the theme changed.
+card() {
+  local t=$1 out="$CACHE/$1.png" wall
+  wall=$(wallpaper_of "$t")
+  if [[ -f $out && $out -nt $THEMES/$t/colors.sh && ( -z $wall || $out -nt $wall ) ]]; then
+    echo "$out"; return
+  fi
+  mkdir -p "$CACHE"
+
+  local bg surface accent second green red fg
+  bg=$(color_of "$t" bg); surface=$(color_of "$t" surface)
+  accent=$(color_of "$t" accent); second=$(color_of "$t" second)
+  green=$(color_of "$t" green); red=$(color_of "$t" red); fg=$(color_of "$t" fg)
+
+  local base=(-size "${CARD_W}x${CARD_H}" "gradient:${surface:-#222}-${bg:-#111}")
+  [[ -n $wall ]] && base=("$wall" -resize "${CARD_W}x${CARD_H}^" -gravity center -extent "${CARD_W}x${CARD_H}")
+
+  local x=26 y=$((CARD_H - 26)) dots=() c
+  for c in "$accent" "$second" "$green" "$red" "$fg"; do
+    [[ -n $c ]] || continue
+    dots+=(-fill "$c" -draw "circle $x,$y $((x + 7)),$y")
+    x=$((x + 22))
+  done
+
+  magick "${base[@]}" +repage \
+    -fill "${bg:-#000000}B0" -draw "roundrectangle 12,$((y - 14)) $((x - 8)),$((y + 14)) 14,14" \
+    "${dots[@]}" \
+    \( -size "${CARD_W}x${CARD_H}" xc:none -fill white \
+       -draw "roundrectangle 0,0 $((CARD_W - 1)),$((CARD_H - 1)) $CARD_R,$CARD_R" \) \
+    -alpha set -compose DstIn -composite "$out" 2>/dev/null \
+  || convert "${base[@]}" "$out"   # older ImageMagick: plain card
+  echo "$out"
+}
+
+apply() {
+  local t=$1
+  [[ -f $THEMES/$t/colors.sh ]] || die "no such theme: $t (have: $(list | tr '\n' ' '))"
+  ln -sfn "themes/$t" "$VEIL_HOME/current"
+
+  if [[ -n ${DISPLAY:-} ]]; then
+    i3-msg -q reload 2>/dev/null                                           # window colours
+    setsid -f "$HOME/.config/polybar/launch_polybar.sh" >/dev/null 2>&1   # bar
+    sh "$HOME/.fehbg" 2>/dev/null                                          # wallpaper
+    setsid -f "$HOME/.local/bin/veil-picom" >/dev/null 2>&1                                   # blur or not
+  fi
+  touch "$HOME/.config/alacritty/alacritty.toml"                           # opacity, live reload
+  if [[ -f $THEMES/$t/tmux.conf ]] && tmux list-sessions >/dev/null 2>&1; then
+    tmux source-file "$THEMES/$t/tmux.conf"
+  elif [[ ! -f $THEMES/$t/tmux.conf && -f $HOME/.config/tmux/themes/current.conf ]] && tmux list-sessions >/dev/null 2>&1; then
+    tmux source-file "$HOME/.config/tmux/themes/current.conf"
+  fi
+  # Respect manual btop choices outside the two bundled palettes.
+  local cfg="$HOME/.config/btop/btop.conf"
+  if [[ -f $cfg && ( $t == tidepool || $t == marmalade ) ]]; then
+    sed -i -E 's/^color_theme = "(tidepool|marmalade)\.theme"$/color_theme = "'"$t"'.theme"/' "$cfg"
+  fi
+
+  command -v notify-send >/dev/null && notify-send -t 1500 "veil" "$t" 2>/dev/null
+  echo "$t"
+}
+
+# One rofi row per theme: "<b>name</b> ● about" + NUL "icon" US <card path>.
+# Printed straight to the pipe: bash variables can't hold the NUL byte.
+rows() {
+  local cur=$1 t about mark; shift
+  for t in "$@"; do
+    about=$(head -n 1 "$THEMES/$t/about" 2>/dev/null)
+    mark=""; [[ $t == "$cur" ]] && mark="  <span alpha='70%'>●</span>"
+    printf '<b>%s</b>%s  <span alpha="55%%">%s</span>\0icon\x1f%s\n' "$t" "$mark" "$about" "$(card "$t")"
+  done
+}
+
+picker() {
+  mapfile -t themes < <(list)
+  (( ${#themes[@]} )) || die "no themes in $THEMES"
+  local cur sel=0 i
+  cur=$(current)
+  for i in "${!themes[@]}"; do [[ ${themes[$i]} == "$cur" ]] && sel=$i; done
+
+  local n=${#themes[@]} cols width
+  cols=$(( n < 4 ? n : 4 ))
+  width=$(( cols * 270 + 60 ))
+
+  local choice
+  choice=$(rows "$cur" "${themes[@]}" | rofi -dmenu -i -show-icons -markup-rows -no-custom \
+      -format i -selected-row "$sel" -p "veil" \
+      -theme "$RASI" \
+      -theme-str "window { width: ${width}px; } listview { columns: $cols; lines: $(( (n + cols - 1) / cols )); }" \
+      -kb-move-char-back "Control+b" -kb-move-char-forward "Control+f" \
+      -kb-row-left "Left" -kb-row-right "Right") || exit 0
+  [[ -n $choice ]] && apply "${themes[$choice]}"
+}
+
+# --- wallpapers ------------------------------------------------------------
+
+wall_dir() { [[ -d $WALLS/$1 ]] && echo "$WALLS/$1" || echo "$WALLS"; }
+
+wall_list() {
+  find "$(wall_dir "$1")" -maxdepth 1 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort
+}
+
+# Square card for one image, cached by path + mtime.
+wall_card() {
+  local img=$1 key out
+  key=$(printf '%s %s' "$img" "$(stat -c %Y "$img")" | md5sum | cut -c1-16)
+  out="$CACHE/walls/$key.png"
+  if [[ ! -f $out ]]; then
+    mkdir -p "$CACHE/walls"
+    magick "$img" -resize 360x360^ -gravity center -extent 360x360 +repage \
+      \( -size 360x360 xc:none -fill white -draw "roundrectangle 0,0 359,359 26,26" \) \
+      -alpha set -compose DstIn -composite "$out" 2>/dev/null
+  fi
+  echo "$out"
+}
+
+wall_set() {
+  local t img=$1 old
+  t=$(current) || die "no active theme"
+  img=$(readlink -f "$img")
+  [[ -f $img ]] || die "no such image: $1"
+  # Clear the old wallpaper: links are dropped, a real file is kept in the
+  # theme's wallpaper folder so nothing is lost.
+  for old in "$THEMES/$t"/wallpaper.*; do
+    [[ -e $old || -L $old ]] || continue
+    [[ $old == *.url ]] && continue
+    if [[ -L $old ]]; then rm "$old"
+    else mkdir -p "$WALLS/$t"; mv "$old" "$WALLS/$t/$t-$(date +%s).${old##*.}"; fi
+  done
+  ln -s "$img" "$THEMES/$t/wallpaper.${img##*.}"
+  rm -f "$CACHE/$t.png"                               # refresh the theme card
+  [[ -n ${DISPLAY:-} ]] && sh "$HOME/.fehbg" 2>/dev/null
+  echo "$t: $(basename "$img")"
+}
+
+wall_picker() {
+  local t cur sel=0 i n cols lines
+  t=$(current) || die "no active theme"
+  mapfile -t walls < <(wall_list "$t")
+  n=${#walls[@]}
+  (( n )) || die "no images in $(wall_dir "$t")"
+  cur=$(readlink -f "$(wallpaper_of "$t")" 2>/dev/null)
+  for i in "${!walls[@]}"; do [[ $(readlink -f "${walls[$i]}") == "$cur" ]] && sel=$i; done
+
+  cols=$(( n < 4 ? n : 4 )); lines=$(( (n + cols - 1) / cols )); (( lines > 3 )) && lines=3
+
+  local choice
+  choice=$(
+    for i in "${!walls[@]}"; do
+      local f=${walls[$i]} name mark=""
+      name=$(basename "${f%.*}"); name=${name//[-_]/ }
+      [[ $(readlink -f "$f") == "$cur" ]] && mark="  <span alpha='70%'>●</span>"
+      printf '%s%s\0icon\x1f%s\n' "$name" "$mark" "$(wall_card "$f")"
+    done | rofi -dmenu -i -show-icons -markup-rows -no-custom \
+      -format i -selected-row "$sel" -p "wallpaper · $t" \
+      -theme "$RASI" \
+      -theme-str "window { width: $(( cols * 230 + 60 ))px; } listview { columns: $cols; lines: $lines; scrollbar: false; } element-icon { size: 190px; } textbox-hint { content: \"arrows  choose    ⏎  set    esc  close\"; }" \
+      -kb-move-char-back "Control+b" -kb-move-char-forward "Control+f" \
+      -kb-row-left "Left" -kb-row-right "Right") || exit 0
+  [[ -n $choice ]] && wall_set "${walls[$choice]}"
+}
+
+wall() {
+  case ${1:-} in
+    "")     wall_picker ;;
+    random)
+      local t; t=$(current) || die "no active theme"
+      mapfile -t walls < <(wall_list "$t")
+      (( ${#walls[@]} )) || die "no images in $(wall_dir "$t")"
+      wall_set "${walls[RANDOM % ${#walls[@]}]}" ;;
+    *)      wall_set "$1" ;;
+  esac
+}
+
+case ${1:-} in
+  "")      picker ;;
+  list)    list ;;
+  current) current ;;
+  thumbs)  rm -rf "$CACHE"; for t in $(list); do card "$t"; done ;;
+  next)
+    mapfile -t all < <(list)
+    cur=$(current); nxt=${all[0]}
+    for i in "${!all[@]}"; do
+      [[ ${all[$i]} == "$cur" ]] && nxt=${all[$(( (i + 1) % ${#all[@]} ))]}
+    done
+    apply "$nxt" ;;
+  wall)    shift; wall "${1:-}" ;;
+  -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) apply "$1" ;;
+esac

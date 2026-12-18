@@ -1,0 +1,72 @@
+# Marmalade · espresso, apricot and cream
+[colors.primary]
+background = "#211B20"
+foreground = "#F8EBDF"
+dim_foreground = "#D0B6A5"
+bright_foreground = "#FFF9F2"
+
+[colors.cursor]
+cursor = "#FFAB61"
+text = "#211B20"
+
+[colors.vi_mode_cursor]
+cursor = "#A6D9C6"
+text = "#211B20"
+
+[colors.selection]
+background = "#684536"
+text = "#FFF9EE"
+
+[colors.search.matches]
+background = "#B7D49B"
+foreground = "#211B20"
+
+[colors.search.focused_match]
+background = "#FFAB61"
+foreground = "#211B20"
+
+[colors.hints.start]
+background = "#FFAB61"
+foreground = "#211B20"
+
+[colors.hints.end]
+background = "#403038"
+foreground = "#FFDBAB"
+
+[colors.footer_bar]
+background = "#30252A"
+foreground = "#F8EBDF"
+
+[colors.line_indicator]
+background = "#403038"
+foreground = "#FFE3BF"
+
+[colors.normal]
+black   = "#31272D"
+red     = "#FF8780"
+green   = "#B7D49B"
+yellow  = "#FFC477"
+blue    = "#9FC7EC"
+magenta = "#E8A6BE"
+cyan    = "#90D5C7"
+white   = "#E0CBBF"
+
+[colors.bright]
+black   = "#B49A91"
+red     = "#FFA6A0"
+green   = "#CCE9B6"
+yellow  = "#FFDE98"
+blue    = "#C1DDFF"
+magenta = "#FBC0DB"
+cyan    = "#B6EBDF"
+white   = "#FFF9F2"
+
+[colors.dim]
+black   = "#291F26"
+red     = "#D18881"
+green   = "#9BB28B"
+yellow  = "#D0A16A"
+blue    = "#89AAC4"
+magenta = "#C78FA5"
+cyan    = "#86B7A8"
+white   = "#D0B6A5"

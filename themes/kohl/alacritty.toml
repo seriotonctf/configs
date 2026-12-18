@@ -1,0 +1,70 @@
+# kohl: ink-black, soft greys, one amber accent.
+# Loaded by ~/.config/alacritty/alacritty.toml through ~/.config/rice/current
+
+[colors.primary]
+background = '#0e0f12'
+foreground = '#d5d8de'
+dim_foreground = '#8a90a0'
+bright_foreground = '#f0f1f4'
+
+[colors.cursor]
+cursor = '#e2b07a'
+text = '#0e0f12'
+
+[colors.vi_mode_cursor]
+cursor = '#86a8d1'
+text = '#0e0f12'
+
+[colors.selection]
+background = '#2a2e37'
+text = 'CellForeground'
+
+[colors.search.matches]
+background = '#3a3528'
+foreground = '#e2b07a'
+
+[colors.search.focused_match]
+background = '#e2b07a'
+foreground = '#0e0f12'
+
+[colors.footer_bar]
+background = '#16181d'
+foreground = '#d5d8de'
+
+[colors.hints.start]
+background = '#e2b07a'
+foreground = '#0e0f12'
+
+[colors.hints.end]
+background = '#16181d'
+foreground = '#e2b07a'
+
+[colors.normal]
+black   = '#16181d'
+red     = '#d9797b'
+green   = '#9bbf8f'
+yellow  = '#e2b07a'
+blue    = '#86a8d1'
+magenta = '#b79bd1'
+cyan    = '#7fbfb8'
+white   = '#d5d8de'
+
+[colors.bright]
+black   = '#5b6170'
+red     = '#e69a9b'
+green   = '#b3d1a8'
+yellow  = '#ecc79d'
+blue    = '#a3bfe0'
+magenta = '#cab4de'
+cyan    = '#9dd1cb'
+white   = '#f0f1f4'
+
+[colors.dim]
+black   = '#0e0f12'
+red     = '#96585a'
+green   = '#6d8565'
+yellow  = '#9c7b57'
+blue    = '#5f7692'
+magenta = '#806d92'
+cyan    = '#5a8581'
+white   = '#8a90a0'

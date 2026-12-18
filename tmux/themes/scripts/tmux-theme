@@ -1,0 +1,37 @@
+#!/bin/sh
+# tmux-theme: switch the standalone tmux theme.
+#
+#   tmux-theme <name>     apply that theme and remember it
+#   tmux-theme list       list themes
+#   tmux-theme current    print the active theme
+#   tmux-theme off        forget the choice and reload ~/.tmux.conf
+#
+# The choice is the symlink current.conf next to the themes, which init.conf
+# sources when tmux starts.
+
+dir=$(cd "$(dirname "$0")/.." && pwd)
+
+case ${1:-list} in
+  list)
+    for f in "$dir"/*.conf; do
+      n=$(basename "$f" .conf)
+      case $n in init|current) ;; *) echo "$n" ;; esac
+    done ;;
+  current)
+    [ -L "$dir/current.conf" ] && basename "$(readlink "$dir/current.conf")" .conf ;;
+  off)
+    rm -f "$dir/current.conf"
+    tmux source-file ~/.tmux.conf 2>/dev/null ;;
+  init|current.conf)
+    echo "tmux-theme: no such theme: $1" >&2; exit 1 ;;
+  *)
+    if [ ! -f "$dir/$1.conf" ]; then
+      echo "tmux-theme: no such theme: $1" >&2
+      exit 1
+    fi
+    ln -sfn "$1.conf" "$dir/current.conf"
+    # clear per-theme pane styles so a theme that doesn't set them starts clean
+    tmux set -g window-style default \; set -g window-active-style default 2>/dev/null
+    tmux source-file "$dir/current.conf" 2>/dev/null
+    echo "$1" ;;
+esac

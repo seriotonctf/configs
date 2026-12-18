@@ -1,0 +1,16 @@
+.*
+!.gitignore
+*zshrc*
+*history*
+*.bak*
+*.local
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.env*
+*credentials*
+*secret*
+*token*
+__pycache__/
